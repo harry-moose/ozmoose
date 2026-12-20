@@ -1,0 +1,203 @@
+/* ==========================================================================
+   Orbit hero — the engraved moose inside a turning ring of curved glass cards.
+   Adapted from the "Orbit Cards Hero" component (21st.dev), rebuilt as plain
+   HTML/CSS/JS for this static site, in the business-card palette.
+
+   The design is a fixed 1440×981 stage that orbit.js scales to the page width
+   (--oh-s) and centres (--oh-tx). Under 900px it switches to a stacked mobile
+   layout: the copy flows normally and the stage is cropped to the moose + ring.
+   ========================================================================== */
+
+.oh { position: relative; width: 100%; overflow: hidden; }
+.oh-box { position: relative; width: 100%; height: var(--oh-h, 981px); }
+.oh-stage {
+  position: absolute; left: 0; top: 0; width: 1440px; height: 981px;
+  transform: translate(var(--oh-tx, 0px), var(--oh-ty, 0px)) scale(var(--oh-s, 1));
+  transform-origin: 0 0;
+  color: var(--ink);
+}
+.oh-stage .abs { position: absolute; }
+.oh a { text-decoration: none; color: inherit; }
+
+/* ---------- copy (headline, subtitle, buttons) ---------- */
+/* Desktop: laid over the stage, sized in stage pixels × --oh-s */
+.oh-copy {
+  position: absolute; left: 0; right: 0; top: calc(131px * var(--oh-s, 1));
+  z-index: 5; text-align: center; pointer-events: none;
+}
+.oh-copy > * { pointer-events: auto; }
+.oh-title { font-family: 'Newsreader', 'Crimson Pro', Georgia, serif; color: #2a2826; font-weight: 400; }
+.oh-title .l1 {
+  display: block; font-weight: 500;
+  font-size: calc(101.8px * var(--oh-s, 1)); line-height: calc(88px * var(--oh-s, 1));
+  font-variation-settings: 'opsz' 72; letter-spacing: -0.06em; word-spacing: .09em;
+  transform: scaleX(.95);
+}
+.oh-title .l2 {
+  display: block; font-style: italic;
+  font-size: calc(98.4px * var(--oh-s, 1)); line-height: calc(88px * var(--oh-s, 1));
+  font-variation-settings: 'opsz' 72; letter-spacing: -0.055em; word-spacing: .09em;
+  transform: scaleX(.987);
+}
+.oh-sub {
+  margin-top: calc(18px * var(--oh-s, 1));
+  font-size: calc(16.5px * var(--oh-s, 1)); line-height: 1.32;
+  color: var(--ink-faint); letter-spacing: -.005em;
+}
+.oh-ctas {
+  margin-top: calc(32px * var(--oh-s, 1));
+  display: flex; justify-content: center; gap: calc(15px * var(--oh-s, 1));
+}
+.oh-btn {
+  height: calc(50px * var(--oh-s, 1)); padding: 0 calc(26px * var(--oh-s, 1));
+  border-radius: 999px; display: inline-flex; align-items: center; gap: calc(10px * var(--oh-s, 1));
+  font-size: calc(15.5px * var(--oh-s, 1)); font-weight: 600; letter-spacing: -.01em;
+  transition: transform .5s var(--ease), box-shadow .5s var(--ease);
+}
+.oh-btn svg { width: calc(12px * var(--oh-s, 1)); height: calc(12px * var(--oh-s, 1)); transition: transform .3s cubic-bezier(.3,1.4,.5,1); }
+.oh-btn.go { background: var(--ink); color: var(--on-ink); box-shadow: 0 10px 24px -12px rgba(var(--ink-rgb), .55); }
+.oh-btn.go:hover { transform: translateY(-3px); }
+.oh-btn.go:hover svg { transform: translateX(3px); }
+.oh-btn.see { background: var(--card); box-shadow: inset 0 0 0 1px var(--line), 0 6px 18px -12px rgba(var(--ink-rgb), .25); }
+.oh-btn.see:hover { transform: translateY(-3px); }
+.oh-btn.see i {
+  width: calc(22px * var(--oh-s, 1)); height: calc(22px * var(--oh-s, 1)); border-radius: 50%;
+  background: var(--ink); color: var(--on-ink); display: grid; place-items: center;
+}
+.oh-btn.see i svg { width: calc(9px * var(--oh-s, 1)); height: calc(9px * var(--oh-s, 1)); }
+.oh-btn.see:hover i svg { transform: translateY(2px); }
+
+/* ---------- the moose in its orbit ---------- */
+.oh .scene { left: 0; top: 0; width: 1440px; height: 981px; perspective: 1980px; perspective-origin: 907px 747px; pointer-events: none; }
+.oh .world { position: absolute; inset: 0; transform-style: preserve-3d; }
+.oh .moose {
+  position: absolute; left: 419px; top: 382px; width: 620px; height: 620px; max-width: none;
+  transform: translateZ(0);
+  filter: drop-shadow(0 20px 30px rgba(var(--ink-rgb), .12));
+}
+.oh .ringwrap { position: absolute; left: 729px; top: 689px; width: 0; height: 0; transform-style: preserve-3d; }
+.oh .orb { position: absolute; left: 0; top: 0; transform-style: preserve-3d; transform: rotateX(15.7deg) rotateZ(-2.8deg); }
+.oh .spin, .oh .pnl { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
+.oh .path { position: absolute; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(var(--ink-rgb), .18); clip-path: inset(0 0 50% 0); }
+.oh .st { position: absolute; overflow: hidden; transition: opacity .5s; }
+.oh .pn { position: absolute; left: 0; top: 0; border-radius: 14px; overflow: hidden; }
+.oh .pn.glass {
+  background: linear-gradient(100deg, #ebe6dc, #f7f4ee 42%, #ddd6ca);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.85), inset 0 -14px 24px rgba(var(--ink-rgb), .05);
+}
+.oh .pn.tile { background: var(--frame) center/cover no-repeat; box-shadow: inset 0 0 0 2px rgba(255,255,255,.55); }
+.oh .pn .ct { position: absolute; inset: 0; transition: opacity .35s; }
+.oh .bk .pn .ct { opacity: 0; }
+.oh .bk .pn, .oh .bk .pn.tile { background: #e2dbcf !important; box-shadow: none; }
+.oh .pn i {
+  position: absolute; left: 20px; top: 50%; width: 28px; height: 28px; margin-top: -14px;
+  border-radius: 8px; display: grid; place-items: center; box-shadow: inset 0 1px 0 rgba(255,255,255,.45);
+}
+.oh .pn i svg { width: 14px; height: 14px; }
+.oh .pn b { position: absolute; left: 60px; font-size: 19px; font-weight: 600; letter-spacing: -.025em; color: #2a2826; line-height: 20px; white-space: nowrap; }
+.oh .pn small { position: absolute; left: 60px; font-size: 10.6px; color: var(--ink-faint); white-space: nowrap; }
+/* icon colours: sage, sand, clay, slate, moss, charcoal */
+.oh .ic-s { background: linear-gradient(150deg, #b9c6a8, #7f9470); }
+.oh .ic-d { background: linear-gradient(150deg, #ecd3a8, #c39a5c); }
+.oh .ic-c { background: linear-gradient(150deg, #e6b097, #bd7556); }
+.oh .ic-b { background: linear-gradient(150deg, #b3bfcc, #6c8095); }
+.oh .ic-m { background: linear-gradient(150deg, #a5b293, #5f6f50); }
+.oh .ic-k { background: linear-gradient(150deg, #6d6863, #2e2c2a); }
+
+/* connector lines from the floating cards to the ring */
+.oh .lines { left: 0; top: 0; width: 1440px; height: 981px; pointer-events: none; overflow: visible; }
+.oh .lines path { fill: none; stroke: rgba(var(--ink-rgb), .2); stroke-width: 1.1; }
+.oh .lines .pulse { stroke: rgba(var(--ink-rgb), .55); stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 26 600; animation: oh-pulse 5.5s cubic-bezier(.45,0,.3,1) 2.6s infinite both; }
+.oh .lines .pulse.r { animation-delay: 4.4s; }
+
+/* ---------- floating cards ---------- */
+.oh .card {
+  position: absolute; border-radius: 24px; background: var(--card);
+  box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 0 0 1px rgba(var(--ink-rgb), .05), 0 22px 40px -22px rgba(var(--ink-rgb), .32);
+  transition: box-shadow .4s var(--ease);
+}
+.oh .card:hover { box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 0 0 1px rgba(var(--ink-rgb), .08), 0 28px 50px -22px rgba(var(--ink-rgb), .42); }
+.oh .cardL { left: 110px; top: 264px; width: 205px; height: 197px; transform: rotate(-6deg); }
+.oh .cardR { left: 1133px; top: 366px; width: 191px; height: 185px; transform: rotate(8deg); border-radius: 22px; }
+.oh .float { position: absolute; inset: 0; border-radius: inherit; }
+.oh .cardL .lens {
+  position: absolute; left: 30px; top: 31px; width: 34px; height: 34px; border-radius: 50%;
+  background: rgba(var(--ink-rgb), .07); display: grid; place-items: center;
+}
+.oh .cardL .lens svg { width: 18px; height: 18px; animation: oh-shutter 8s linear infinite; }
+.oh .card h4 { position: absolute; font-family: var(--font-body); font-size: 17.5px; line-height: 20.5px; font-weight: 600; letter-spacing: -.025em; color: #2a2826; }
+.oh .card p { position: absolute; font-size: 13.5px; line-height: 17px; color: var(--ink-faint); letter-spacing: -.01em; }
+.oh .cardL h4 { left: 31px; top: 83px; } .oh .cardL p { left: 31px; top: 128px; }
+.oh .cardR h4 { left: 27px; top: 81px; } .oh .cardR p { left: 25px; top: 129px; }
+.oh .stack { position: absolute; left: 28px; top: 26px; display: flex; }
+.oh .stack i { width: 32px; height: 32px; border-radius: 50%; background: var(--frame) center/cover; box-shadow: 0 0 0 2px var(--card); margin-right: -8px; }
+.oh .stack i.plus { background: #fff; display: grid; place-items: center; font-style: normal; font-size: 13px; color: var(--ink); box-shadow: 0 4px 12px -4px rgba(var(--ink-rgb), .2), 0 0 0 2px var(--card); }
+
+/* rotating badge */
+.oh .seal { left: 1265px; top: 165px; width: 90px; height: 90px; }
+.oh .seal .ring { width: 90px; height: 90px; animation: oh-spin 22s linear infinite; }
+.oh .seal text { font-family: var(--font-body); font-size: 8.2px; font-weight: 700; letter-spacing: .2em; fill: var(--ink); }
+.oh .seal .star { position: absolute; left: 30.5px; top: 30.5px; width: 29px; height: 29px; }
+
+/* corners */
+.oh .tl-line { left: 84px; top: 731px; width: 29px; height: 2px; background: rgba(var(--ink-rgb), .2); border-radius: 1px; }
+.oh .reach { left: 84px; top: 747px; font-size: 15.5px; line-height: 1.55; color: var(--ink-faint); }
+.oh .reach a { color: var(--ink); font-family: var(--font-serif); font-style: italic; font-size: 19px; letter-spacing: .04em; }
+.oh .reach a:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.oh .br-star { left: 1271px; top: 771px; width: 22px; height: 24px; }
+.oh .br-line { left: 1224px; top: 814px; width: 28px; height: 2px; background: rgba(var(--ink-rgb), .2); border-radius: 1px; }
+.oh .offer-note { left: 1270px; top: 808px; font-size: 16px; line-height: 20px; color: var(--ink-faint); }
+.oh .offer-note b { color: var(--ink); font-weight: 600; }
+
+/* ---------- motion ---------- */
+@keyframes oh-rise { from { opacity: 0; translate: 0 18px; filter: blur(12px); } to { opacity: 1; translate: 0 0; filter: blur(0); } }
+@keyframes oh-head { from { opacity: 0; transform: translateY(70px) scale(.96); filter: blur(14px) drop-shadow(0 18px 30px rgba(0,0,0,0)); } to { opacity: 1; transform: none; } }
+@keyframes oh-popL { from { opacity: 0; transform: rotate(-16deg) translate(-30px,20px) scale(.86); filter: blur(8px); } to { opacity: 1; transform: rotate(-6deg); filter: none; } }
+@keyframes oh-popR { from { opacity: 0; transform: rotate(18deg) translate(30px,20px) scale(.86); filter: blur(8px); } to { opacity: 1; transform: rotate(8deg); filter: none; } }
+@keyframes oh-floatA { 0%,100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0 -9px; rotate: -1.2deg; } }
+@keyframes oh-floatB { 0%,100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0 -8px; rotate: 1.4deg; } }
+@keyframes oh-draw { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
+@keyframes oh-pulse { 0% { stroke-dashoffset: 26; opacity: 0; } 8% { opacity: 1; } 55% { opacity: 1; } 70%,100% { stroke-dashoffset: -330; opacity: 0; } }
+@keyframes oh-spin { to { transform: rotate(360deg); } }
+@keyframes oh-shutter { to { transform: rotate(360deg); } }
+@keyframes oh-twinkle { 0%,100% { transform: scale(1) rotate(0); } 50% { transform: scale(.78) rotate(45deg); } }
+@keyframes oh-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes oh-ringin { from { transform: translateY(60px) scale(.72); } to { transform: none; } }
+@keyframes oh-facein { from { opacity: 0; } to { opacity: 1; } }
+
+.oh-title .l1 { animation: oh-rise 1s cubic-bezier(.2,.8,.2,1) .25s both; }
+.oh-title .l2 { animation: oh-rise 1s cubic-bezier(.2,.8,.2,1) .42s both; }
+.oh-sub { animation: oh-rise .9s cubic-bezier(.2,.8,.2,1) .62s both; }
+.oh-btn.go { animation: oh-rise .8s cubic-bezier(.2,.8,.2,1) .78s both; }
+.oh-btn.see { animation: oh-rise .8s cubic-bezier(.2,.8,.2,1) .86s both; }
+.oh .moose { animation: oh-head 1.5s cubic-bezier(.2,.8,.2,1) .45s both; }
+.oh .ringwrap { animation: oh-ringin 1.8s cubic-bezier(.2,.8,.2,1) .7s both; }
+.oh .st, .oh .path { animation: oh-facein 1.2s ease .9s both; }
+.oh .cardL { animation: oh-popL 1.1s cubic-bezier(.2,1.25,.35,1) 1.05s both; }
+.oh .cardR { animation: oh-popR 1.1s cubic-bezier(.2,1.25,.35,1) 1.2s both; }
+.oh .cardL .float { animation: oh-floatA 6s ease-in-out 2.2s infinite; }
+.oh .cardR .float { animation: oh-floatB 6.8s ease-in-out 2.6s infinite; }
+.oh .lines .base { stroke-dasharray: var(--len); animation: oh-draw 1.3s cubic-bezier(.5,0,.2,1) 1.5s both; }
+.oh .seal { animation: oh-pop .9s cubic-bezier(.2,1.3,.4,1) 1s both; }
+.oh .seal .star, .oh .br-star { animation: oh-twinkle 4s ease-in-out 2s infinite; }
+.oh .corner { animation: oh-rise 1s cubic-bezier(.2,.8,.2,1) 1.25s both; }
+
+/* screenshots, ?still and reduced motion: show the settled design */
+.oh.still *, .oh.still *::before { animation: none !important; }
+.oh.still .lines .pulse { display: none; }
+
+/* ---------- mobile: stacked copy, cropped stage ---------- */
+.oh.m .oh-copy {
+  position: relative; top: auto; padding: 120px 22px 8px;
+  --oh-s: 1;
+}
+.oh.m .oh-title .l1 { font-size: clamp(2.7rem, 12vw, 4.4rem); line-height: 1; }
+.oh.m .oh-title .l2 { font-size: clamp(2.6rem, 11.6vw, 4.2rem); line-height: 1.05; }
+.oh.m .oh-sub { font-size: 1rem; line-height: 1.5; margin-top: 16px; }
+.oh.m .oh-sub br { display: none; }
+.oh.m .oh-ctas { margin-top: 24px; flex-wrap: wrap; }
+.oh.m .oh-btn { height: 50px; padding: 0 24px; font-size: 1rem; gap: 10px; }
+.oh.m .oh-btn svg { width: 12px; height: 12px; }
+.oh.m .oh-btn.see i { width: 22px; height: 22px; }
+.oh.m .oh-btn.see i svg { width: 9px; height: 9px; }
+.oh.m .card, .oh.m .seal, .oh.m .lines, .oh.m .corner, .oh.m .br-star, .oh.m .reach { display: none; }
